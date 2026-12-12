@@ -1,5 +1,4 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style><title>Culture Connects</title>
-<script src="/vendor/supabase.js"></script>
 <meta name="theme-color" content="#F3F1EC">
 <link rel="manifest" href="/manifest.webmanifest">
 <meta name="apple-mobile-web-app-title" content="Culture Connects">
@@ -4957,7 +4956,7 @@ $("#zreset").onclick=()=>animateTo(1,0,0);
 let cur=null,layer=0,lastFocus=null,QUICK="";
 const drawer=$("#drawer");
 function markSel(id){if(!g)return;g.querySelectorAll(".country").forEach(p=>p.classList.toggle("sel",!!id&&p.dataset.id===id))}
-function open(id){if(!DAILY_READY){loadDaily();whenDaily(()=>open(id));return}const c=byId[id];if(!c)return;cur=c;layer=0;GA_SUB="get";if(drawer.hidden)lastFocus=document.activeElement;
+function open(id){if(!DAILY_READY){loadDaily();whenDaily(()=>open(id));return}const c=byId[id];if(!c)return;ensureComm();cur=c;layer=0;GA_SUB="get";if(drawer.hidden)lastFocus=document.activeElement;
   drawer.style.setProperty("--rc",rc(c));$("#ghost").textContent=firstHi(c);
   const fresh=stampVisit(id);$("#dstamp").hidden=false;$("#dstamp").textContent=fresh?"✓ New passport stamp!":"✓ Stamped";
   $("#dregion").textContent=c.territory?`${c.region} · ${c.territory}`:c.region;$("#dname").textContent=c.name;$("#layers").hidden=false;
@@ -5720,6 +5719,8 @@ async function onSession(session){
   }
   await loadNames()}
 function loadSB(src){return new Promise(r=>{const t=document.createElement("script");t.src=src;t.onload=()=>r(!!window.supabase);t.onerror=()=>r(false);document.head.appendChild(t)})}
+let commStarted=false;
+function ensureComm(){if(commStarted)return;commStarted=true;initComm()}
 async function initComm(){
   if(/^https:\/\//.test(SUPABASE_URL)&&!window.supabase){
     for(const u of ["/vendor/supabase.js"]){if(await loadSB(u))break}}
@@ -5879,7 +5880,7 @@ function showPane(p){const d=$("#dash");d.querySelectorAll(".dtabs [data-p]").fo
 let dashPushed=false;
 function openDash(){const d=$("#dash");if(!d||!d.hidden)return;d.hidden=false;document.body.classList.add("dash-on");
   if(location.hash!=="#dashboard"){try{history.pushState({dash:1},"","#dashboard");dashPushed=true}catch(e){}}
-  d.scrollTop=0;refreshAll();setTimeout(()=>$("#dq").focus({preventScroll:true}),50)}
+  d.scrollTop=0;ensureComm();refreshAll();setTimeout(()=>$("#dq").focus({preventScroll:true}),50)}
 function closeDash(fromPop){const d=$("#dash");if(!d||d.hidden)return;
   if(!fromPop&&dashPushed){dashPushed=false;history.back();return}
   d.hidden=true;document.body.classList.remove("dash-on");dashPushed=false;
@@ -6081,7 +6082,7 @@ function routeCls(){const h=location.hash;if(!h.startsWith("#classroom"))return;
   openCls()}
 window.addEventListener("popstate",()=>{const d=$("#classroom");if(d&&!d.hidden&&!location.hash.startsWith("#classroom")&&drawer.hidden)closeCls(true)});
 window.addEventListener("hashchange",routeCls);
-buildLounge();initComm();buildClassroom();
+buildLounge();buildClassroom();
 initMap();
 const h0=location.hash.slice(1);if(byId[h0]){zoomToId(h0);open(h0)}
 window.addEventListener("hashchange",()=>{const id=location.hash.slice(1);if(byId[id]&&(!cur||cur.id!==id)){zoomToId(id);open(id)}});
