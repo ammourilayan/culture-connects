@@ -2,7 +2,7 @@
 const CACHE = "cc-v2";
 const CDN = ["cdn.jsdelivr.net", "fonts.googleapis.com", "fonts.gstatic.com"];
 self.addEventListener("install", e => {
-  e.waitUntil(caches.open(CACHE).then(c => c.addAll(["/", "/manifest.webmanifest", "/icons/icon-192.png", "/vendor/d3.min.js", "/vendor/supabase.js", "/vendor/jsvectormap-world.js", "/vendor/echarts-world.js", "/vendor/fonts/fonts.css", "/vendor/fonts/bricolage-grotesque-latin-wght-normal.woff2", "/vendor/fonts/bricolage-grotesque-latin-ext-wght-normal.woff2", "/vendor/fonts/literata-latin-wght-normal.woff2", "/vendor/fonts/literata-latin-ext-wght-normal.woff2", "/data/daily.js"])).then(() => self.skipWaiting()));
+  e.waitUntil(caches.open(CACHE).then(c => c.addAll(["/", "/manifest.webmanifest", "/icons/icon-192.png", "/vendor/d3.min.js", "/vendor/supabase.js", "/vendor/jsvectormap-world.js", "/vendor/echarts-world.js", "/vendor/fonts/fonts.css", "/vendor/fonts/bricolage-grotesque-latin-wght-normal.woff2", "/vendor/fonts/bricolage-grotesque-latin-ext-wght-normal.woff2", "/vendor/fonts/literata-latin-wght-normal.woff2", "/vendor/fonts/literata-latin-ext-wght-normal.woff2", "/data/daily.js", "/data/extra.js"])).then(() => self.skipWaiting()));
 });
 self.addEventListener("activate", e => {
   e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim()));
