@@ -31,6 +31,7 @@
 - [ ] Test the Teachers' Lounge after `setup.sql` is run: sign-in, post, delete a test account, delete my account button.
 - [ ] Turn on custom email for sign-in links (Resend on explorecultureconnects.com). Wait until a group of teachers is about to join.
 - [ ] Before the app store submission: confirm the account deletion works, list the app under Education, and check the offline behavior in the built app.
+- [ ] Android release: the "Build the app" workflow has a release job (run it by hand) that makes a signed .aab for Google Play. It needs four repository secrets: ANDROID_KEYSTORE_BASE64, ANDROID_KEYSTORE_PASSWORD, ANDROID_KEY_ALIAS, ANDROID_KEY_PASSWORD. The upload key is kept by the owner, not in the repo. Target API 36 is set by app/scripts/android-release.py.
 
 ## Done
 - Offline libraries and fonts saved in `vendor/`, service worker cache v2.
