@@ -25,7 +25,7 @@
 - Never commit the service_role key or the database password. The anon key in `index.html` is public by design.
 
 ## Open work
-- [ ] Fact-check every country against current scholarly and cultural sources. Palestine timeline checked against Amnesty, HRW, B'Tselem, PHRI and UN bodies (Dec 2026); the rest of the Palestine entry (learn-more text, customs, lessons, music) and all other countries are not yet checked.
+- [ ] Fact-check every country against current scholarly and cultural sources. Palestine timeline and background paragraph checked against Amnesty, HRW, B'Tselem, PHRI, UNRWA and UN bodies (Dec 2026), and the learn-more links now use the Palestinian Museum and rights groups. Palestine customs, lessons, artists and music were reviewed but not searched item by item. All other countries are not yet checked.
 - [x] Daily life notes now load from data/daily.js after the first paint (about 320 KB compressed, out of the first download). Opening a country or building My Classroom waits for them. Tested: all 213 countries match the previous version.
 - [x] School notes, stories and holiday dates now load from data/extra.js with the daily notes. Checked: country pages and all three My Classroom tabs match the previous version for every country. First download is now about 446 KB compressed (was about 890 KB).
 - [ ] Test the Teachers' Lounge after `setup.sql` is run: sign-in, post, delete a test account, delete my account button.
