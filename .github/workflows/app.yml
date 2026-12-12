@@ -34,7 +34,6 @@ jobs:
     timeout-minutes: 30
     defaults: { run: { working-directory: app } }
     env:
-      ANDROID_KEYSTORE_PATH: ${{ runner.temp }}/upload-key.jks
       ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
       ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
       ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
@@ -54,7 +53,8 @@ jobs:
       - name: Write the signing key from the secret
         run: |
           test -n "$ANDROID_KEYSTORE_BASE64" || { echo "The ANDROID_KEYSTORE_BASE64 secret is missing"; exit 1; }
-          echo "$ANDROID_KEYSTORE_BASE64" | base64 -d > "$ANDROID_KEYSTORE_PATH"
+          echo "$ANDROID_KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/upload-key.jks"
+          echo "ANDROID_KEYSTORE_PATH=$RUNNER_TEMP/upload-key.jks" >> "$GITHUB_ENV"
       - run: python3 scripts/android-release.py
       - run: cd android && ./gradlew bundleRelease --no-daemon
       - uses: actions/upload-artifact@v4
