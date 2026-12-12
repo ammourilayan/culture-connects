@@ -26,7 +26,8 @@
 
 ## Open work
 - [ ] Fact-check every country against current scholarly and cultural sources. Palestine timeline checked against Amnesty, HRW, B'Tselem, PHRI and UN bodies (Dec 2026); the rest of the Palestine entry (learn-more text, customs, lessons, music) and all other countries are not yet checked.
-- [ ] Load each country's data only when it is opened, to speed up the first load (not started; measure on a phone first).
+- [x] Daily life notes now load from data/daily.js after the first paint (about 320 KB compressed, out of the first download). Opening a country or building My Classroom waits for them. Tested: all 213 countries match the previous version.
+- [ ] Consider moving the rest of the large country data (SCH, STORY, HOL) to data files too. Measure first.
 - [ ] Test the Teachers' Lounge after `setup.sql` is run: sign-in, post, delete a test account, delete my account button.
 - [ ] Turn on custom email for sign-in links (Resend on explorecultureconnects.com). Wait until a group of teachers is about to join.
 - [ ] Before the app store submission: confirm the account deletion works, list the app under Education, and check the offline behavior in the built app.
