@@ -55,6 +55,12 @@ jobs:
           test -n "$ANDROID_KEYSTORE_BASE64" || { echo "The ANDROID_KEYSTORE_BASE64 secret is missing"; exit 1; }
           echo "$ANDROID_KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/upload-key.jks"
           echo "ANDROID_KEYSTORE_PATH=$RUNNER_TEMP/upload-key.jks" >> "$GITHUB_ENV"
+          # Pasted secrets sometimes carry a stray space; trim the text values before Gradle reads them.
+          for v in ANDROID_KEYSTORE_PASSWORD ANDROID_KEY_ALIAS ANDROID_KEY_PASSWORD; do
+            val="${!v}"
+            val="$(printf '%s' "$val" | sed -e 's/^[[:space:]]*//' -e 's/[[:space:]]*$//')"
+            echo "$v=$val" >> "$GITHUB_ENV"
+          done
       - run: python3 scripts/android-release.py
       - run: cd android && ./gradlew bundleRelease --no-daemon
       - uses: actions/upload-artifact@v4
