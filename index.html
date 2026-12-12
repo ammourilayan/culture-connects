@@ -606,7 +606,7 @@ footer a{color:inherit;text-underline-offset:3px}
 .tile::before,.tile::after{display:none!important}
 .tfoot{margin-top:auto;padding-top:6px;display:flex;justify-content:space-between;align-items:baseline;gap:8px;width:100%}
 .tile .thi{margin:0;padding:0}
-.tgo{font:800 .78rem var(--display);color:color-mix(in srgb,var(--rc) 70%,var(--ink));white-space:nowrap}
+.tgo{font:800 .78rem var(--display);color:color-mix(in srgb,var(--rc) 50%,var(--ink));white-space:nowrap}
 
 .section-h h2{font-size:clamp(2rem,7vw,3rem);line-height:1.05;letter-spacing:-.02em}
 .sh-sub{font-size:1rem}
@@ -617,7 +617,7 @@ footer a{color:inherit;text-underline-offset:3px}
 
 /* one cohesive section style */
 .section-h h2,.th-head h2,.game-top h2{font-family:var(--display);font-size:clamp(2.2rem,8.5vw,3.4rem)!important;font-weight:800;line-height:1;letter-spacing:-.025em;margin:0;color:var(--ink)}
-.sec-eye{display:block;margin:0 0 6px;font:800 .78rem var(--display);letter-spacing:.14em;text-transform:uppercase;color:var(--c-mena)}
+.sec-eye{display:block;margin:0 0 6px;font:800 .78rem var(--display);letter-spacing:.14em;text-transform:uppercase;color:#1A6FAF}
 .th-head .sh-sub,.game-top p{margin:6px 0 0;color:var(--muted);font-size:1rem;line-height:1.35}
 .section-h,.teach-hub,.game{margin-top:64px!important}
 .section-h{align-items:flex-end}
@@ -768,7 +768,7 @@ body.view-explore .dbody .next[data-go="6"]{display:none!important}
 .viewtog button{transition:background .2s,color .2s,box-shadow .2s}
 .viewtog button[data-view="explore"]:hover{color:#C9333F}
 .viewtog button[data-view="teach"]:hover{color:#1F8A5B}
-.viewtog button[data-view="explore"][aria-pressed="true"]{background:#E8505B;color:#fff;box-shadow:0 2px 8px rgba(232,80,91,.35)}
+.viewtog button[data-view="explore"][aria-pressed="true"]{background:#C9333F;color:#fff;box-shadow:0 2px 8px rgba(232,80,91,.35)}
 .viewtog button[data-view="teach"][aria-pressed="true"]{background:#1F8A5B;color:#fff;box-shadow:0 2px 8px rgba(31,138,91,.35)}
 .topbar{--vc:#E8505B}
 body.view-teach .topbar{--vc:#1F8A5B}
@@ -835,12 +835,12 @@ h1,h2,h3{font-weight:700}
 #passport,#dstamp{display:none!important}
 </style>
 
-<div class="wrap">
+<div class="wrap" role="main">
   <div class="topbar">
     <span class="brand"><span class="brand-badge"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.5 2.6 3.6 5.4 3.6 8.5s-1.1 5.9-3.6 8.5c-2.5-2.6-3.6-5.4-3.6-8.5s1.1-5.9 3.6-8.5z"/></svg></span><span class="brand-word"><b>Culture</b> Connects</span></span>
     <div class="viewtog" role="group" aria-label="Choose a view"><button type="button" data-view="explore" aria-pressed="true">Explore</button><button type="button" data-view="teach" aria-pressed="false">Teach</button></div>
   </div>
-  <header class="hero">
+  <div class="hero">
     <div>
       <h1 class="for-explore"><span class="hwrap"><span class="hello-word" id="hw">Hello</span></span></h1>
       <h1 class="for-teach teach-h1">Bring the world into your classroom</h1>
@@ -851,11 +851,11 @@ h1,h2,h3{font-weight:700}
     </div>
     <div class="search">
       <label class="sr-only" for="q">Find a country</label>
-      <form class="qform" id="qform" role="search"><input id="q" type="search" placeholder="Search a country" autocomplete="off" enterkeyhint="go" role="combobox" aria-expanded="false" aria-controls="qlist" aria-autocomplete="list"><ul class="qlist" id="qlist" role="listbox" hidden></ul><button type="submit" class="qgo" aria-label="Open country">Go</button></form>
+      <form class="qform" id="qform" role="search"><input id="q" type="search" placeholder="Search a country" autocomplete="off" enterkeyhint="go" role="combobox" aria-expanded="false" aria-controls="qlist" aria-autocomplete="list"><ul class="qlist" id="qlist" role="listbox" hidden></ul><button type="submit" class="qgo">Go</button></form>
       <datalist id="clist"></datalist>
       <button class="surprise-link" id="surprise" type="button">Not sure where to start? <u>Surprise me</u></button>
     </div>
-  </header>
+  </div>
 
   <div class="mapcard">
     <svg id="map" viewBox="0 0 960 500" tabindex="0" role="img" aria-label="World map. Colored countries have guide entries. Use arrow keys to move and plus or minus to zoom."></svg>
@@ -895,12 +895,12 @@ h1,h2,h3{font-weight:700}
 
 
 
-  <footer><button class="getapp" id="getapp" type="button" hidden>Get the app</button><button class="getapp" id="dailybtn" type="button" hidden aria-pressed="false">Get a country of the day</button><p class="getapp-tip" id="dailytip" hidden></p><p class="getapp-tip" id="getapptip" hidden></p>Culture Connects · <span id="fcount"></span> · Everything here is simplified and based on broad, common patterns, not rules. This is a place to start. People from each culture are always the best guides. · <a href="https://explorecultureconnects.com/facts.html">How we check our facts</a> · <a href="/privacy.html">Privacy</a></footer>
+  <div class="site-foot"><button class="getapp" id="getapp" type="button" hidden>Get the app</button><button class="getapp" id="dailybtn" type="button" hidden aria-pressed="false">Get a country of the day</button><p class="getapp-tip" id="dailytip" hidden></p><p class="getapp-tip" id="getapptip" hidden></p>Culture Connects · <span id="fcount"></span> · Everything here is simplified and based on broad, common patterns, not rules. This is a place to start. People from each culture are always the best guides. · <a href="https://explorecultureconnects.com/facts.html">How we check our facts</a> · <a href="/privacy.html">Privacy</a></div>
 </div>
 
 <div id="tip" hidden></div>
 <div id="scrim" hidden></div>
-<aside id="drawer" hidden aria-modal="true" role="dialog" aria-labelledby="dname">
+<div id="drawer" hidden aria-modal="true" role="dialog" aria-labelledby="dname">
   <div class="dhead"><div class="ghost" id="ghost"></div>
     <div class="row"><div><div class="label" id="dregion"></div><h2 id="dname"></h2><span class="stamp" id="dstamp" hidden></span></div><button class="x" id="close" aria-label="Close">×</button></div>
   </div>
@@ -916,7 +916,7 @@ h1,h2,h3{font-weight:700}
   </div>
   <div class="dbody" id="dbody"></div>
   <nav class="dnav" aria-label="Browse countries"><button id="dprev"></button><button id="dnext"></button></nav>
-</aside>
+</div>
 
 <script>
 const C=[

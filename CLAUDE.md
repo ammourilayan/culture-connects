@@ -34,6 +34,7 @@
 - [ ] Android release: the "Build the app" workflow has a release job (run it by hand) that makes a signed .aab for Google Play. It needs four repository secrets: ANDROID_KEYSTORE_BASE64, ANDROID_KEYSTORE_PASSWORD, ANDROID_KEY_ALIAS, ANDROID_KEY_PASSWORD. The upload key is kept by the owner, not in the repo. Target API 36 is set by app/scripts/android-release.py.
 
 ## Done
+- Accessibility pass (axe-core, home, country page, dashboard): main landmark, drawer dialog role, Go button label, contrast on Explore/Teach, section labels and country tile text. Zero automated violations on those pages.
 - Offline libraries and fonts saved in `vendor/`, service worker cache v2.
 - Delete my account button and `delete_my_account()` function (in `setup.sql`).
 - All Wikipedia sources and photo code removed; every country has at least two other sources.
