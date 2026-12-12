@@ -25,7 +25,7 @@
 - Never commit the service_role key or the database password. The anon key in `index.html` is public by design.
 
 ## Open work
-- [ ] Fact-check every country against current scholarly and cultural sources (not started; do it region by region).
+- [ ] Fact-check every country against current scholarly and cultural sources. Palestine timeline checked against Amnesty, HRW, B'Tselem, PHRI and UN bodies (Dec 2026); the rest of the Palestine entry (learn-more text, customs, lessons, music) and all other countries are not yet checked.
 - [ ] Load each country's data only when it is opened, to speed up the first load (not started; measure on a phone first).
 - [ ] Test the Teachers' Lounge after `setup.sql` is run: sign-in, post, delete a test account, delete my account button.
 - [ ] Turn on custom email for sign-in links (Resend on explorecultureconnects.com). Wait until a group of teachers is about to join.
