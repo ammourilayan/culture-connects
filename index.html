@@ -829,6 +829,16 @@ h1,h2,h3{font-weight:700}
 .signin-box h4{margin:0;font-family:var(--display);font-weight:800}
 .signin-box label{display:flex;flex-direction:column;gap:3px;font-family:var(--display);font-weight:700;font-size:.85rem}
 .signin-box input{font:inherit;font-size:.95rem;padding:9px 11px;border:1.5px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink);width:100%}
+.signin-box>div:not(.form-foot):not(.si-alt){display:flex;flex-direction:column;gap:8px}
+.signin-box>div[hidden],.signin-box .si-pass[hidden]{display:none!important}
+.signin-box a{color:inherit}
+#flagdlg{border:0;border-radius:18px;padding:20px;width:min(380px,calc(100% - 32px));background:var(--surface);color:var(--ink);box-shadow:0 20px 50px rgba(0,0,0,.35)}
+#flagdlg::backdrop{background:rgba(5,12,20,.6)}
+#flagdlg form{display:flex;flex-direction:column;gap:10px;align-items:stretch}
+#flagdlg h3{margin:0;font-size:1.25rem}#flagdlg p{margin:0}#flagdlg .linkbtn{align-self:center;padding:8px 14px;font-size:.95rem}
+#flagdlg label{display:flex;flex-direction:column;gap:4px;font-family:var(--display);font-weight:700;font-size:.9rem}
+#flagdlg .flag-alt{background:transparent;color:var(--ink);border:1.5px solid var(--line)}
+#flagdlg .status:empty{display:none}
 .signin-box[hidden],.needsignin[hidden],.whoami[hidden]{display:none!important}
 /* passport removed: less clutter */
 #passport,#dstamp{display:none!important}
@@ -894,7 +904,7 @@ h1,h2,h3{font-weight:700}
 
 
 
-  <div class="site-foot"><button class="getapp" id="getapp" type="button" hidden>Get the app</button><button class="getapp" id="dailybtn" type="button" hidden aria-pressed="false">Get a country of the day</button><p class="getapp-tip" id="dailytip" hidden></p><p class="getapp-tip" id="getapptip" hidden></p>Culture Connects · <span id="fcount"></span> · Everything here is simplified and based on broad, common patterns, not rules. This is a place to start. People from each culture are always the best guides. · <a href="https://explorecultureconnects.com/facts.html">How we check our facts</a> · <a href="/privacy.html">Privacy</a></div>
+  <div class="site-foot"><button class="getapp" id="getapp" type="button" hidden>Get the app</button><button class="getapp" id="dailybtn" type="button" hidden aria-pressed="false">Get a country of the day</button><p class="getapp-tip" id="dailytip" hidden></p><p class="getapp-tip" id="getapptip" hidden></p>Culture Connects · <span id="fcount"></span> · Everything here is simplified and based on broad, common patterns, not rules. This is a place to start. People from each culture are always the best guides. · <a href="/facts.html">How we check our facts</a> · <a href="/privacy.html">Privacy</a> · <a href="/terms.html">Terms</a> · <a href="mailto:hello@explorecultureconnects.com">Contact us</a></div>
 </div>
 
 <div id="tip" hidden></div>
@@ -5666,7 +5676,7 @@ function renderLayer(){const c=cur;
   const sr=SRC[c.id]||[];
   h+=`<div class="trust">${sr.length?`<details class="srcs"><summary>Where this info comes from</summary><ul>${sr.map(([t,u])=>`<li><a href="${esc(u)}" target="_blank" rel="noopener">${esc(t)}</a></li>`).join("")}</ul></details>`:""}
     <a class="fixlink" href="mailto:hello@explorecultureconnects.com?subject=${encodeURIComponent("Suggestion for "+c.name)}&body=${encodeURIComponent("Which section (for example Food or Daily life):\n\nWhat should change:\n\nHow you know (optional):\n")}">Suggest a correction</a>
-    <a class="fixlink" href="https://explorecultureconnects.com/facts.html" target="_blank" rel="noopener">How we check our facts</a></div>`;
+    <a class="fixlink" href="/facts.html" target="_blank" rel="noopener">How we check our facts</a></div>`;
   const body=$("#dbody");body.innerHTML=h;body.scrollTop=0;
   refreshAll();
   const qb=body.querySelector(".qbtns");if(qb)qb.onclick=e=>{const b=e.target.closest(".qbtn");if(!b)return;QUICK=QUICK===b.dataset.q?"":b.dataset.q;renderLayer()};
@@ -5682,11 +5692,24 @@ const SUPABASE_URL="https://flusaxcvjuuzdlnngyud.supabase.co";
 const SUPABASE_ANON_KEY="sb_publishable_VvdnL-_q5i6b-9xpcus7nA_stNmEPnO";
 const FILE_BUCKET="lesson-files";
 
+const SITE_URL="https://explorecultureconnects.com/";
+const inApp=()=>!!(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform());
+/* Print: phones' built-in print screen inside the app, the browser's print everywhere else.
+   In the app the print screen stays open after this returns, so tidy up on the next tap instead. */
+function ccPrint(name,done){
+  const P=inApp()&&Capacitor.Plugins&&Capacitor.Plugins.Printer;
+  if(P){P.printWebView({name}).catch(()=>alert("Printing isn't available on this device."));
+    setTimeout(()=>document.addEventListener("click",()=>setTimeout(done,0),{once:true}),400);return}
+  let over=false;const end=()=>{if(over)return;over=true;removeEventListener("afterprint",end);done()};
+  addEventListener("afterprint",end);window.print();setTimeout(end,1500)}
 let SB=null,DB=null,USER=null,ASSETS=null,myId=null,myEmail="",iCanEdit=false,commState="loading",signedIn=false;
 let LESSONS=[],POSTS=[],NAMES={};
 const GRADE_OPTS=["K–2","3–5","6–8","9–12","All grades"];
 const canPost=()=>commState==="on"&&signedIn;
 async function addPost(o){const r=await SB.from("posts").insert(o);if(r.error)throw r.error;fetchAll().catch(()=>{})}
+async function removeMyFiles(){const box=SB.storage.from(FILE_BUCKET);
+  for(let i=0;i<50;i++){const r=await box.list(myId,{limit:100});if(r.error)throw r.error;if(!r.data||!r.data.length)return;
+    const d=await box.remove(r.data.map(f=>myId+"/"+f.name));if(d.error)throw d.error;if(!d.data||!d.data.length)throw{message:"files not removed"}}}
 async function delPostsWhere(fn){const ids=POSTS.filter(fn).map(r=>r.id);if(ids.length)await SB.from("posts").delete().in("id",ids);fetchAll().catch(()=>{})}
 const isComment=p=>String(p.channel||"").startsWith("lesson:");
 const OPENC=new Set(),DRAFT={};let DQ="",DGRADE="",DCOUNTRY="";
@@ -5697,14 +5720,55 @@ const nameOf=id=>id&&id===myId?"You":((NAMES[id]&&NAMES[id].name)||"A teacher");
 const ago=t=>{const s=(Date.now()-(+t||0))/1000;if(s<60)return"just now";if(s<3600)return Math.floor(s/60)+"m ago";if(s<86400)return Math.floor(s/3600)+"h ago";if(s<86400*30)return Math.floor(s/86400)+"d ago";return new Date(+t).toLocaleDateString()};
 const safeUrl=u=>/^https?:\/\//i.test(u||"")?u:"";
 const cname=id=>id==="general"?"General":(byId[id]?byId[id].name:"General");
-const ccol=id=>byId[id]?rc(byId[id]):"var(--ink)";
+const ccol=id=>byId[id]?rc(byId[id]):"var(--c-mena)";
 const fileUrl=p=>p&&SB?SB.storage.from(FILE_BUCKET).getPublicUrl(p).data.publicUrl:"";
-const toLesson=r=>({id:r.id,country:r.country,grade:r.grade,title:r.title,summary:r.summary,link:r.link,assetId:r.asset_path,assetName:r.asset_name,author:r.author,createdAt:Date.parse(r.created_at)});
-const toPost=r=>({id:r.id,channel:r.channel,text:r.text,parent:r.parent,author:r.author,createdAt:Date.parse(r.created_at)});
+const toLesson=r=>({hidden:!!r.hidden,id:r.id,country:r.country,grade:r.grade,title:r.title,summary:r.summary,link:r.link,assetId:r.asset_path,assetName:r.asset_name,author:r.author,createdAt:Date.parse(r.created_at)});
+const toPost=r=>({hidden:!!r.hidden,id:r.id,channel:r.channel,text:r.text,parent:r.parent,author:r.author,createdAt:Date.parse(r.created_at)});
 async function fetchAll(){
   const [a,b]=await Promise.all([SB.from("lessons").select("*").order("created_at",{ascending:false}).limit(500),SB.from("posts").select("*").order("created_at",{ascending:false}).limit(1000)]);
   if(a.error||b.error)throw(a.error||b.error);
-  LESSONS=(a.data||[]).map(toLesson);POSTS=(b.data||[]).map(toPost);await loadNames()}
+  ALL_LESSONS=(a.data||[]).map(toLesson);ALL_POSTS=(b.data||[]).map(toPost);applyBlocks();await loadNames();if(iCanEdit)loadReports()}
+/* Safety: report, block and moderator review. Tables live in setup/setup.sql, part 8. */
+let ALL_LESSONS=[],ALL_POSTS=[],REPORTS=[],BLOCKED=new Set();
+try{BLOCKED=new Set(JSON.parse(localStorage.getItem("cc-blocked")||"[]"))}catch(e){}
+const saveBlocked=()=>{try{localStorage.setItem("cc-blocked",JSON.stringify([...BLOCKED]))}catch(e){}};
+function applyBlocks(){const ok=x=>!BLOCKED.has(x.author)&&(!x.hidden||iCanEdit||x.author===myId);LESSONS=ALL_LESSONS.filter(ok);POSTS=ALL_POSTS.filter(ok)}
+async function loadBlocks(){try{const r=await SB.from("blocks").select("blocked");if(r.error)return;
+  const have=new Set((r.data||[]).map(x=>x.blocked)),add=[...BLOCKED].filter(x=>!have.has(x)&&x!==myId);
+  have.forEach(x=>BLOCKED.add(x));saveBlocked();if(add.length)await SB.from("blocks").insert(add.map(blocked=>({blocked})));applyBlocks()}catch(e){}}
+async function loadReports(){try{const r=await SB.from("reports").select("*").order("created_at",{ascending:false}).limit(200);REPORTS=r.error?[]:(r.data||[])}catch(e){REPORTS=[]}renderMod()}
+const itemOf=(kind,id)=>(kind==="lesson"?ALL_LESSONS:ALL_POSTS).find(x=>x.id===id);
+const flagBtn=(kind,x)=>` · <button class="linkbtn" data-act="flag" data-kind="${kind}" data-id="${x.id}">Report or block</button>`;
+const hiddenNote=x=>x.hidden?` · <b>Hidden while we review it</b>`:"";
+function renderMod(){const el=$("#modq");if(!el)return;
+  const by=new Map();if(iCanEdit)REPORTS.forEach(r=>{const x=itemOf(r.kind,r.target);if(!x)return;const k=r.kind+r.target;if(!by.has(k))by.set(k,{kind:r.kind,x,why:[]});by.get(k).why.push(r.reason)});
+  el.hidden=!by.size;
+  el.innerHTML=by.size?`<h3 class="dh">Reported (${by.size})</h3>`+[...by.values()].map(({kind,x,why})=>`<div class="slesson"><h4>${esc(x.title||nameOf(x.author))}</h4><p>${esc(x.summary||x.text||"")}</p>
+    <div class="meta">By ${esc(nameOf(x.author))} · ${esc([...new Set(why)].join(", "))}${hiddenNote(x)}</div>
+    <div class="meta"><button class="linkbtn" data-act="mod-ok" data-kind="${kind}" data-id="${x.id}">It's fine, keep it</button> · <button class="linkbtn" data-act="${kind==="lesson"?"del-lesson":"del-post"}" data-id="${x.id}">Delete</button>${x.author===myId?"":` · <button class="linkbtn" data-act="mod-suspend" data-id="${x.author}">Suspend this account</button>`}</div></div>`).join(""):""}
+function renderBlocked(){const el=$("#blkline");if(!el)return;el.hidden=!BLOCKED.size;
+  el.innerHTML=BLOCKED.size?`You've blocked ${BLOCKED.size} ${BLOCKED.size>1?"people":"person"}. <button class="linkbtn" data-act="unblock-all">Unblock</button>`:""}
+function openFlag(kind,id){const x=itemOf(kind,id);if(!x)return;let d=$("#flagdlg");
+  if(!d){d=document.createElement("dialog");d.id="flagdlg";d.setAttribute("aria-labelledby","flag-h");document.body.appendChild(d)}
+  const who=esc(nameOf(x.author));
+  d.innerHTML=`<form method="dialog"><h3 id="flag-h">Report or block</h3>
+    <label>What's wrong?<select name="why">${["Hateful or disrespectful","Harassment or bullying","Sexual or violent","Spam or misleading","Shares private information","Something else"].map(t=>`<option>${t}</option>`).join("")}</select></label>
+    <button class="small" type="button" data-flag="report">Send report</button>
+    <button class="small flag-alt" type="button" data-flag="block">Block ${who}</button>
+    <p class="meta">We look at every report. Blocking hides everything from this person for you.</p>
+    <p class="status" role="status"></p><button class="linkbtn" value="close">Close</button></form>`;
+  const st=d.querySelector(".status");
+  const send=async reason=>{
+    if(!signedIn){location.href="mailto:hello@explorecultureconnects.com?subject="+encodeURIComponent("Report: Teachers' Lounge")+"&body="+encodeURIComponent("Reason: "+reason+"\nItem: "+kind+" "+id+"\n\nAnything else we should know:\n");return "mail"}
+    const r=await SB.from("reports").insert({kind,target:id,reason});if(r.error&&r.error.code!=="23505")throw r.error;return "ok"};
+  d.onclick=async e=>{const b=e.target.closest("[data-flag]");if(!b)return;b.disabled=true;
+    try{
+      if(b.dataset.flag==="report"){const how=await send(d.querySelector("select").value);st.textContent=how==="mail"?"Your email app should open with the report. Press send to finish.":"Thank you. We'll take a look.";fetchAll().catch(()=>{})}
+      else{BLOCKED.add(x.author);saveBlocked();applyBlocks();refreshAll();
+        if(signedIn){await SB.from("blocks").insert({blocked:x.author});await send("Blocked by a teacher").catch(()=>{})}
+        st.textContent="Blocked. You won't see their posts anymore."}
+    }catch(err){b.disabled=false;st.textContent="That didn't go through. Please try again, or email hello@explorecultureconnects.com."}};
+  d.showModal()}
 async function loadNames(){refreshAll();
   const ids=[...new Set([...LESSONS,...POSTS].map(x=>x.author).filter(Boolean))];if(!ids.length)return;
   try{const r=await SB.from("profiles").select("id,name").in("id",ids);(r.data||[]).forEach(p=>NAMES[p.id]={name:p.name})}catch(e){}refreshAll()}
@@ -5716,8 +5780,9 @@ async function onSession(session){
       if(!ex.data&&nm)await SB.from("profiles").insert({id:u.id,name:nm.slice(0,60)});
       const shown=(ex.data&&ex.data.name)||nm;if(shown)NAMES[u.id]={name:shown};}catch(e){}
     try{const r=await SB.rpc("is_admin");iCanEdit=!!r.data}catch(e){}
-  }
-  await loadNames()}
+    await loadBlocks();if(iCanEdit)await loadReports();
+  }else REPORTS=[];
+  applyBlocks();await loadNames()}
 function loadSB(src){return new Promise(r=>{const t=document.createElement("script");t.src=src;t.onload=()=>r(!!window.supabase);t.onerror=()=>r(false);document.head.appendChild(t)})}
 let commStarted=false;
 function ensureComm(){if(commStarted)return;commStarted=true;initComm()}
@@ -5736,12 +5801,23 @@ async function initComm(){
   }catch(e){console.error(e);commState="error";refreshAll()}
 }
 function signinHTML(){
-  return `<form class="signin-box" hidden>
+  return `<form class="signin-box" data-step="email" hidden>
     <h4>Join the Teachers' Lounge</h4>
-    <p class="meta" style="margin:0">Enter your name and email. We'll send you a sign-in link, so there's no password to remember.</p>
+    <div class="si-email"><p class="meta" style="margin:0">Enter your name and email, and we'll email you a way to sign in.</p>
     <label>Your name<input name="name" maxlength="60" placeholder="e.g. Ms. Rivera" autocomplete="name"></label>
     <label>Email<input name="email" type="email" required placeholder="you@school.org" autocomplete="email"></label>
-    <div class="form-foot"><button class="small" type="submit">Send my sign-in link</button><span class="status" role="status"></span></div></form>`}
+    <label class="si-pass" hidden>Password<input name="password" type="password" autocomplete="current-password"></label></div>
+    <div class="si-code" hidden><p class="meta" style="margin:0">We emailed <b class="si-to"></b>. Enter the code from that email${inApp()?"":", or tap the link in it"}.</p>
+    <label>Code<input name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="10" placeholder="123456"></label></div>
+    <div class="form-foot"><button class="small" type="submit">Email me a sign-in</button><span class="status" role="status"></span></div>
+    <div class="meta si-alt"><button class="linkbtn" type="button" data-act="si-password">I have a password</button><button class="linkbtn" type="button" data-act="si-back" hidden>Use a different email</button></div>
+    <p class="meta" style="margin:0">By joining, you agree to the <a href="/terms.html">Terms and community rules</a>.</p></form>`}
+function signinStep(f,step){f.dataset.step=step;const q=x=>f.querySelector(x);
+  q(".si-email").hidden=step==="code";q(".si-code").hidden=step!=="code";q(".si-pass").hidden=step!=="password";
+  q("[data-act=si-password]").hidden=step!=="email";q("[data-act=si-back]").hidden=step==="email";
+  q("[data-act=si-back]").textContent=step==="password"?"Email me a sign-in instead":"Use a different email";
+  q("button[type=submit]").textContent=step==="email"?"Email me a sign-in":"Sign in";q(".status").textContent="";
+  const i=q(step==="code"?"[name=code]":step==="password"?"[name=password]":"[name=email]");if(i)i.focus()}
 function whoamiHTML(){return `<div class="whoami meta" hidden></div>`}
 
 function lessonCard(x,showCountry){
@@ -5751,17 +5827,17 @@ function lessonCard(x,showCountry){
     <div class="sl-top">${showCountry?`<button class="cpill" data-act="open-country" data-id="${esc(x.country)}">${esc(cname(x.country))}</button>`:""}<span class="gpill">${esc(x.grade||"All grades")}</span></div>
     <h4>${esc(x.title)}</h4>${x.summary?`<p>${esc(x.summary)}</p>`:""}
     <div class="sl-links">${link?`<a href="${esc(link)}" target="_blank" rel="noopener">Open link ↗</a>`:""}${file?`<a href="${file}" target="_blank" rel="noopener">${esc(x.assetName||"Open file")} ↗</a>`:""}</div>
-    <div class="meta">Shared by ${esc(nameOf(x.author))} · ${ago(x.createdAt)}${mine?` · <button class="linkbtn" data-act="del-lesson" data-id="${x.id}">Delete</button>`:""}</div>
+    <div class="meta">Shared by ${esc(nameOf(x.author))} · ${ago(x.createdAt)}${mine?` · <button class="linkbtn" data-act="del-lesson" data-id="${x.id}">Delete</button>`:""}${x.author===myId?"":flagBtn("lesson",x)}${hiddenNote(x)}</div>
     ${commentsHTML(x)}</div>`}
 function commentsHTML(x){const list=POSTS.filter(p=>p.channel==="lesson:"+x.id&&!p.parent).sort((a,b)=>a.createdAt-b.createdAt);const open=OPENC.has(x.id);
   return `<div class="lcomments"><button class="ctoggle" data-act="toggle-comments" data-id="${x.id}" aria-expanded="${open}">${list.length?list.length+" comment"+(list.length>1?"s":""):"Comment"}</button>
-    <div class="cbox"${open?"":" hidden"}>${list.map(p=>{const mine=p.author===myId||iCanEdit;return `<div class="cmt"><b>${esc(nameOf(p.author))}</b> <span class="meta">${ago(p.createdAt)}</span>${mine?` <button class="linkbtn" data-act="del-post" data-id="${p.id}">Delete</button>`:""}<p>${esc(p.text)}</p></div>`}).join("")}
+    <div class="cbox"${open?"":" hidden"}>${list.map(p=>{const mine=p.author===myId||iCanEdit;return `<div class="cmt"><b>${esc(nameOf(p.author))}</b> <span class="meta">${ago(p.createdAt)}</span>${mine?` <button class="linkbtn" data-act="del-post" data-id="${p.id}">Delete</button>`:""}${p.author===myId?"":flagBtn("post",p)}${hiddenNote(p)}<p>${esc(p.text)}</p></div>`}).join("")}
     ${canPost()?`<div class="cform"><textarea maxlength="1000" rows="2" placeholder="Share a thought, a tip or how it went in your class" aria-label="Comment" data-draft="${x.id}">${esc(DRAFT[x.id]||"")}</textarea><button class="small" data-act="send-comment" data-id="${x.id}" data-c="${esc(x.country)}">Comment</button></div>`:`<p class="meta">${commState==="on"?"Sign in to join the conversation.":""}</p>`}</div></div>`}
 function postHTML(p,replies){
   const mine=p.author===myId||iCanEdit;
   return `<div class="post"><div class="who"><span class="av" style="--rc:${ccol(p.channel)}">${esc(nameOf(p.author).slice(0,1))}</span><b>${esc(nameOf(p.author))}</b><span class="meta">${ago(p.createdAt)}${p.channel&&!p.parent?` · ${esc(cname(p.channel))}`:""}</span></div>
     <p>${esc(p.text)}</p>
-    <div class="meta">${!p.parent&&signedIn?`<button class="linkbtn" data-act="reply" data-id="${p.id}">Reply</button>`:""}${mine?` <button class="linkbtn" data-act="del-post" data-id="${p.id}">Delete</button>`:""}</div>
+    <div class="meta">${!p.parent&&signedIn?`<button class="linkbtn" data-act="reply" data-id="${p.id}">Reply</button>`:""}${mine?` <button class="linkbtn" data-act="del-post" data-id="${p.id}">Delete</button>`:""}${p.author===myId?"":` <button class="linkbtn" data-act="flag" data-kind="post" data-id="${p.id}">Report or block</button>`}${hiddenNote(p)}</div>
     ${replies&&replies.length?`<div class="replies">${replies.map(r=>postHTML(r)).join("")}</div>`:""}
     <div class="replybox" data-for="${p.id}" hidden><textarea maxlength="1500" placeholder="Write a reply" aria-label="Reply"></textarea><button class="small" data-act="send-reply" data-id="${p.id}" data-ch="${esc(p.channel||"general")}">Reply</button></div></div>`}
 function offNote(){return commState==="loading"?`<p class="meta">Connecting…</p>`:
@@ -5782,7 +5858,7 @@ function renderThreads(){document.querySelectorAll(".thread-list").forEach(el=>{
 function renderStats(){const el=$("#lstats");if(!el)return;
   const countries=new Set(LESSONS.map(x=>x.country)).size;
   el.innerHTML=`<div><b>${LESSONS.length}</b><span>lessons shared</span></div><div><b>${POSTS.filter(p=>!p.parent&&!isComment(p)).length}</b><span>conversations</span></div><div><b>${countries}</b><span>countries covered</span></div>`;el.hidden=!(LESSONS.length||POSTS.length)}
-function refreshAll(){renderLessonLists();renderThreads();renderStats();renderIdeas();
+function refreshAll(){renderLessonLists();renderThreads();renderStats();renderIdeas();renderMod();renderBlocked();
   document.querySelectorAll(".comm-form").forEach(f=>f.hidden=!(commState==="on"&&signedIn));
   document.querySelectorAll(".signin-box").forEach(f=>f.hidden=!(commState==="on"&&!signedIn));
   document.querySelectorAll(".needsignin").forEach(f=>f.hidden=!(commState==="on"&&!signedIn));
@@ -5829,24 +5905,32 @@ document.addEventListener("click",async e=>{
   if(act==="open-dash"){openDash();return}
   if(act==="close-dash"){closeDash();return}
   if(act==="open-country"||act==="open-teach"){if(byId[id]){open(id);layer=6;renderLayer()}return}
+  if(act==="si-password"||act==="si-back"){signinStep(b.closest("form"),act==="si-password"?"password":"email");return}
+  if(act==="unblock-all"){BLOCKED=new Set();saveBlocked();if(SB&&signedIn){try{await SB.from("blocks").delete().eq("blocker",myId)}catch(e){}}applyBlocks();refreshAll();return}
+  if(act==="flag"){openFlag(b.dataset.kind,id);return}
   if(act==="toggle-comments"){OPENC.has(id)?OPENC.delete(id):OPENC.add(id);renderLessonLists();return}
   if(!DB)return;
   if(act==="send-comment"){const ta=b.parentElement.querySelector("textarea");const text=ta.value.trim();if(!text)return;b.disabled=true;
-    try{await addPost({channel:"lesson:"+id,text,parent:null});DRAFT[id]="";ta.value="";OPENC.add(id)}catch(err){b.textContent="Try again"}b.disabled=false;return}
+    try{await addPost({channel:"lesson:"+id,text,parent:null});DRAFT[id]="";ta.value="";OPENC.add(id)}catch(err){if(err&&err.code==="P0001")alert(err.message);b.textContent="Try again"}b.disabled=false;return}
   if(act==="signout"){await SB.auth.signOut();return}
+  if(act==="mod-ok"||act==="mod-suspend"){
+    if(act==="mod-suspend"&&!confirm("Suspend this account? They won't be able to post, and everything they've shared will be hidden."))return;
+    b.disabled=true;try{const r=act==="mod-ok"?await SB.rpc("mod_restore",{k:b.dataset.kind,t:id}):await SB.rpc("mod_suspend",{u:id});if(r.error)throw r.error;await fetchAll()}catch(err){b.disabled=false;b.textContent="Couldn't do that. Try again"}return}
   if(act==="delete-account"){
     if(!confirm("Delete your account? Your sign-in and your lessons and posts will be removed for good. This can't be undone."))return;
     b.disabled=true;b.textContent="Deleting…";
-    try{const r=await SB.rpc("delete_my_account");if(r.error)throw r.error;await SB.auth.signOut();alert("Your account has been deleted.")}
+    try{await removeMyFiles();const r=await SB.rpc("delete_my_account");if(r.error)throw r.error;await SB.auth.signOut({scope:"local"});BLOCKED=new Set();saveBlocked();applyBlocks();refreshAll();alert("Your account has been deleted.")}
     catch(err){b.disabled=false;b.textContent="Delete my account";alert("We couldn't delete your account. Please try again, or email us for help.")}
     return}
   if(act==="reply"){const box=b.closest(".post").querySelector(`.replybox[data-for="${id}"]`);box.hidden=!box.hidden;if(!box.hidden)box.querySelector("textarea").focus();return}
   if(act==="send-reply"){const ta=b.parentElement.querySelector("textarea");const text=ta.value.trim();if(!text)return;b.disabled=true;
-    try{const ins=await SB.from("posts").insert({channel:b.dataset.ch,text,parent:id});if(ins.error)throw ins.error;ta.value="";fetchAll().catch(()=>{})}catch(err){b.textContent="Try again"}b.disabled=false;return}
+    try{const ins=await SB.from("posts").insert({channel:b.dataset.ch,text,parent:id});if(ins.error)throw ins.error;ta.value="";fetchAll().catch(()=>{})}catch(err){if(err&&err.code==="P0001")alert(err.message);b.textContent="Try again"}b.disabled=false;return}
   if(act==="del-lesson"||act==="del-post"){
     if(b.dataset.confirm&&act==="del-lesson"){try{await delPostsWhere(p=>p.channel==="lesson:"+id)}catch(e){}}
     if(!b.dataset.confirm){b.dataset.confirm="1";b.textContent="Tap again to delete";setTimeout(()=>{if(b.isConnected){delete b.dataset.confirm;b.textContent="Delete"}},4000);return}
-    try{const del=await SB.from(act==="del-lesson"?"lessons":"posts").delete().eq("id",id);if(del.error)throw del.error;fetchAll().catch(()=>{})}catch(err){b.textContent="Couldn't delete"}}
+    try{const del=await SB.from(act==="del-lesson"?"lessons":"posts").delete().eq("id",id);if(del.error)throw del.error;
+      const it=act==="del-lesson"&&itemOf("lesson",id);if(it&&it.assetId)SB.storage.from(FILE_BUCKET).remove([it.assetId]).catch(()=>{});
+      fetchAll().catch(()=>{})}catch(err){b.textContent="Couldn't delete"}}
 });
 function buildLounge(){
   $("#lounge").innerHTML=`<div class="dteaser"><div><p>Search lesson ideas for every country, share your own lesson plans, and swap tips with other teachers.</p></div>
@@ -5855,6 +5939,7 @@ function buildLounge(){
   d.innerHTML=`<div class="dash-bar"><button class="dash-back" data-act="close-dash">← Back to the map</button><span class="dash-title">Teachers' Lounge</span></div>
   <div class="dash-wrap">
     <header class="dash-head"><h2>Teachers' Lounge</h2><p>Find lessons, share what worked in your classroom, and learn from each other.</p>${(typeof signinHTML==="function"?signinHTML()+whoamiHTML():"")}</header>
+    <div id="modq" hidden></div>
     <div class="dsearch"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
       <input id="dq" type="search" placeholder="Search a topic, country or holiday, like kente, Ramadan or Japan" aria-label="Search lessons" autocomplete="off"></div>
     <div class="dfilters"><div class="gchips" role="group" aria-label="Grade">${["","K–2","3–5","6–8","9–12"].map(g=>`<button class="gchip" data-g="${g}" aria-pressed="${g===""}">${g||"All grades"}</button>`).join("")}</div>
@@ -5866,6 +5951,7 @@ function buildLounge(){
     <div class="dpane" data-pane="share" hidden><p class="tiny">Share a lesson plan that worked for you. It will show up here and on that country's Teach tab.</p>${lessonFormHTML("")}</div>
     <div class="dpane" data-pane="talk" hidden><div class="lhead"><h3 class="dh">Teacher conversations</h3><select id="tfilter" aria-label="Filter conversations"><option value="">All topics</option><option value="general">General</option>${sorted.map(c=>`<option value="${c.id}">${esc(c.name)}</option>`).join("")}</select></div>
       ${postFormHTML("")}<div class="thread-list" data-channel=""></div></div>
+    <p class="meta" id="blkline" hidden></p>
   </div>`;
   document.body.appendChild(d);
   const q=$("#dq");let t=null;q.addEventListener("input",()=>{clearTimeout(t);t=setTimeout(()=>{DQ=q.value.trim();showPane("find");renderLessonLists();renderIdeas()},150)});
@@ -5979,7 +6065,7 @@ function printLetter(){const read=id=>{const e=document.getElementById(id);retur
   let el=document.getElementById("letterprint");if(!el){el=document.createElement("div");el.id="letterprint";document.body.appendChild(el)}
   const L2=LET[LETLANG];
   el.innerHTML=`<section class="lp-page" lang="${esc(LETLANG)}" dir="${L2.dir||"ltr"}"><h1>${esc(L2.native||LETLANG)}</h1>${para(L2.text)}</section><section class="lp-page" lang="en"><h1>English</h1>${para(LET.English.text)}</section>`;
-  document.body.classList.add("letter-on");const done=()=>{document.body.classList.remove("letter-on");removeEventListener("afterprint",done)};addEventListener("afterprint",done);window.print();setTimeout(done,1500)}
+  document.body.classList.add("letter-on");ccPrint("Welcome letter",()=>document.body.classList.remove("letter-on"))}
 let STORY=null;
 const MORE_LESSONS=[
  ["Rethinking Schools","Social justice lessons and articles by teachers",n=>"https://rethinkingschools.org/?s="+encodeURIComponent(n)],
@@ -6016,8 +6102,8 @@ function buildClassroom(){
     else if(a==="cl-add"){if(!CLS.includes(b.dataset.id)){CLS.push(b.dataset.id);saveCls()}$("#clq").value="";clMatch();renderClassroom();clAdded(byId[b.dataset.id])}
     else if(a==="cl-open"){open(b.dataset.id)}
     else if(a==="cl-teach"){open(b.dataset.id);layer=6;renderLayer();const t=document.querySelector('#layers [data-l="6"]');if(t)t.scrollIntoView({block:"nearest",inline:"center"})}
-    else if(a==="cl-print"){d.querySelectorAll("details").forEach(x=>x.open=true);d.querySelectorAll(".cl-pane").forEach(x=>x.hidden=false);window.print();renderClassroom()}
-    else if(a==="cl-share"){const url=location.origin+location.pathname+"#classroom="+CLS.join(",");
+    else if(a==="cl-print"){d.querySelectorAll("details").forEach(x=>x.open=true);d.querySelectorAll(".cl-pane").forEach(x=>x.hidden=false);if(inApp())ccPrint("My Classroom",renderClassroom);else{window.print();renderClassroom()}}
+    else if(a==="cl-share"){const url=(inApp()?SITE_URL:location.origin+location.pathname)+"#classroom="+CLS.join(",");
       const done=()=>{b.textContent="Link copied!";setTimeout(()=>b.textContent="Copy a link to this page",2000)};
       if(navigator.share&&matchMedia("(pointer:coarse)").matches)navigator.share({title:"My Classroom · Culture Connects",url}).catch(()=>{});
       else if(navigator.clipboard)navigator.clipboard.writeText(url).then(done,()=>prompt("Copy this link",url));else prompt("Copy this link",url)}
@@ -6110,12 +6196,18 @@ window.addEventListener("hashchange",()=>{const id=location.hash.slice(1);if(byI
 })();
 
 document.addEventListener("submit",async e=>{const f=e.target;if(!f.classList.contains("signin-box"))return;e.preventDefault();if(!SB)return;
-  const st=f.querySelector(".status"),btn=f.querySelector("button[type=submit]"),fd=new FormData(f);
+  const st=f.querySelector(".status"),btn=f.querySelector("button[type=submit]"),fd=new FormData(f),step=f.dataset.step;
   const email=String(fd.get("email")||"").trim(),name=String(fd.get("name")||"").trim();if(!email)return;
-  btn.disabled=true;st.textContent="Sending…";
-  try{const r=await SB.auth.signInWithOtp({email,options:{emailRedirectTo:(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform()?"https://explorecultureconnects.com/":location.origin+location.pathname)+"#teachers",data:{name}}});if(r.error)throw r.error;
-    st.textContent="Check your email for your sign-in link.";}
-  catch(err){st.textContent=/rate|limit/i.test((err&&err.message)||"")?"Too many sign-ins right now. Please try again in a little while.":"That didn't send. Check the email and try again."}
+  btn.disabled=true;st.textContent=step==="email"?"Sending…":"Signing in…";
+  try{
+    if(step==="password"){const r=await SB.auth.signInWithPassword({email,password:String(fd.get("password")||"")});if(r.error)throw r.error;f.reset();signinStep(f,"email")}
+    else if(step==="code"){const token=String(fd.get("code")||"").replace(/\D/g,"");if(!token)throw{message:"no code"};
+      const r=await SB.auth.verifyOtp({email,token,type:"email"});if(r.error)throw r.error;f.reset();signinStep(f,"email")}
+    else{const r=await SB.auth.signInWithOtp({email,options:{emailRedirectTo:(inApp()?SITE_URL:location.origin+location.pathname)+"#teachers",data:{name}}});if(r.error)throw r.error;
+      f.querySelector(".si-to").textContent=email;signinStep(f,"code")}
+  }catch(err){const m=(err&&err.message)||"";
+    st.textContent=step==="password"?"That email and password didn't match.":step==="code"?"That code didn't work. Check it, or ask for a new one.":
+      /rate|limit/i.test(m)?"Too many sign-ins right now. Please try again in a little while.":"That didn't send. Check the email and try again."}
   btn.disabled=false});
 </script>
 
@@ -6141,6 +6233,8 @@ document.addEventListener("submit",async e=>{const f=e.target;if(!f.classList.co
 })();
 </script>
 <script>
+/* app only: the site's own pages open in the app, not a new window */
+document.addEventListener("click",e=>{const a=e.target.closest('a[href^="/"][target]');if(a&&window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform())a.removeAttribute("target")},true);
 /* app only: a daily country reminder */
 (function(){
   const cap=window.Capacitor;if(!cap||!cap.isNativePlatform||!cap.isNativePlatform())return;
@@ -6175,7 +6269,7 @@ document.addEventListener("click",e=>{const b=e.target.closest(".lp-print");if(!
   let el=document.getElementById("lessonprint");if(!el){el=document.createElement("div");el.id="lessonprint";document.body.appendChild(el)}
   el.innerHTML="";const top=document.createElement("p");top.className="lpp-top";top.textContent=b.dataset.country+" · "+b.dataset.grade+" · Culture Connects";
   const t=document.createElement("h1");t.textContent=h;el.append(top,t,body);
-  document.body.classList.add("lesson-on");const done=()=>{document.body.classList.remove("lesson-on");removeEventListener("afterprint",done)};addEventListener("afterprint",done);window.print();setTimeout(done,1500)});
+  document.body.classList.add("lesson-on");ccPrint(h,()=>document.body.classList.remove("lesson-on"))});
 </script>
 <style>
 .clothbtn{display:inline-flex;align-items:center;gap:6px;background:transparent;color:inherit;cursor:pointer;line-height:1.25;text-align:left}

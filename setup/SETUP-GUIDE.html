@@ -67,7 +67,7 @@ b{font-weight:700}
 <li>On your live site, scroll to <b>Teachers' Lounge</b>, enter your name and email, and tap the sign-in link in your email.</li>
 <li>Back in Supabase, open <b>SQL Editor → New query</b> and paste this, using your own email:<br>
 <code>insert into public.admins (user_id) select id from auth.users where email = 'you@example.com' on conflict do nothing;</code></li>
-<li>Tap <b>Run</b>. Now you'll see a <b>Delete</b> button on every lesson and post, so you can remove anything that doesn't belong.</li>
+<li>Tap <b>Run</b>. Now you'll see a <b>Delete</b> button on every lesson and post, so you can remove anything that doesn't belong. When someone reports a post, it shows up at the top of the Teachers' Lounge for you.</li>
 </ol></div>
 
 <div class="part"><h2>Updating the site later</h2>

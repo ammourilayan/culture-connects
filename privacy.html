@@ -1,27 +1,29 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Privacy · Culture Connects</title>
 <link rel="icon" href="/icons/icon-192.png">
 <style>
 :root{--bg:#F3F1EC;--card:#fff;--ink:#18202B;--muted:#5B6472;--line:#DDD9D0}
 @media (prefers-color-scheme:dark){:root{--bg:#0E141C;--card:#18212C;--ink:#EEF1F5;--muted:#A3ADBA;--line:#2A3542}}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
-main{max-width:680px;margin:0 auto;padding:32px 16px 60px}
+main{max-width:680px;margin:0 auto;padding:calc(32px + env(safe-area-inset-top,0px)) calc(16px + env(safe-area-inset-right,0px)) calc(60px + env(safe-area-inset-bottom,0px)) calc(16px + env(safe-area-inset-left,0px))}
 h1{font-size:1.9rem;line-height:1.15;margin:0 0 4px}h2{font-size:1.15rem;margin:26px 0 4px}
 p,li{margin:0 0 10px}.muted{color:var(--muted)}a{color:inherit}
 </style></head><body><main>
 <p><a href="/">← Culture Connects</a></p>
 <h1>Privacy</h1>
-<p class="muted">Last updated November 2, 2026</p>
+<p class="muted">Last updated December 17, 2026</p>
 
 <p>Culture Connects is a guide to the cultures of the world. It's built to collect as little about you as possible.</p>
 
 <h2>Exploring countries</h2>
 <p>You don't need an account to explore. Your passport stamps and settings, like the daily country reminder, are saved only on your own device. We don't use ads, trackers or analytics, and we don't sell or share information about you.</p>
+<p>My Classroom lists and the details you type into a welcome letter also stay on your device. When you open clothing photos, they load straight from the museums that share them, so those museums' servers receive a normal web request from your device.</p>
 
 <h2>The Teachers' Lounge</h2>
 <p>If you join the Teachers' Lounge, we keep your name and email address so you can sign in. Lessons, files, comments and posts you share there can be seen by everyone who visits the site. You can delete anything you've posted at any time.</p>
-<p>The Lounge is run on Supabase, which stores this information securely on our behalf.</p>
+<p>If you report a post or block someone, we keep a record of it so the report can be reviewed and the block keeps working. The person isn't told who reported or blocked them.</p>
+<p>The Lounge is run on Supabase, which stores this information on our behalf and must protect it. We also use an email service to send sign-in emails. They may use your information only to provide these services.</p>
 
 <h2>Notifications</h2>
 <p>In the app, you can choose to get a "country of the day" reminder. It's scheduled on your phone itself, and you can turn it off any time.</p>
@@ -30,7 +32,7 @@ p,li{margin:0 0 10px}.muted{color:var(--muted)}a{color:inherit}
 <p>Culture Connects is for everyone to explore. The Teachers' Lounge is for adults, and we don't knowingly collect information from children.</p>
 
 <h2>Deleting your information</h2>
-<p>To delete your Teachers' Lounge account and everything connected to it, email us and we'll remove it.</p>
+<p>You can delete your Teachers' Lounge account yourself: open the Teachers' Lounge, sign in, and tap <b>Delete my account</b>. This removes your name, email, lessons, files, comments, posts, reports and blocks. We keep this information only while you have an account. If you need help, email us and we'll remove it for you.</p>
 
 <h2>Contact</h2>
 <p id="contact">Questions? Email <a href="mailto:hello@explorecultureconnects.com">hello@explorecultureconnects.com</a>.</p>

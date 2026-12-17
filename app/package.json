@@ -4,13 +4,14 @@
   "private": true,
   "description": "Culture Connects for iPhone and Android",
   "scripts": {
-    "copy-web": "mkdir -p www && cp ../index.html www/index.html && cp -r ../icons www/icons"
+    "copy-web": "node scripts/copy-web.js"
   },
   "dependencies": {
     "@capacitor/android": "^7.0.0",
     "@capacitor/core": "^7.0.0",
     "@capacitor/ios": "^7.0.0",
-    "@capacitor/local-notifications": "^7.0.0"
+    "@capacitor/local-notifications": "^7.0.0",
+    "@capgo/capacitor-printer": "^7.0.14"
   },
   "devDependencies": {
     "@capacitor/assets": "^3.0.5",
