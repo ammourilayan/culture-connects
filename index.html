@@ -683,6 +683,13 @@ footer{margin-top:48px!important}
 @keyframes inL{from{transform:translateX(-24px);opacity:0}to{transform:none;opacity:1}}
 .swipehint{position:absolute;left:50%;bottom:84px;transform:translateX(-50%);background:var(--ink);color:var(--bg);font-family:var(--display);font-weight:700;font-size:.9rem;padding:9px 16px;border-radius:999px;box-shadow:0 6px 20px rgba(0,0,0,.25);z-index:5;white-space:nowrap;pointer-events:none;transition:opacity .4s}
 .swipehint.gone{opacity:0}
+/* Calmer layout: clear breaks between home sections, roomier Lounge */
+.section-h,.teach-hub,.game{margin-top:48px!important;padding-top:36px!important;border-top:1px solid var(--line)}
+.tile{min-height:0!important;justify-content:flex-start}
+.legend{margin-bottom:8px}
+.dash .dtabs{margin:18px 0 20px}
+.dash .dpane[data-pane="find"]>.dsearch{margin-bottom:12px}
+.dash .dpane[data-pane="find"]>.dfilters{margin-bottom:22px}
 .layers button:focus-visible{outline:3px solid var(--lc);outline-offset:1px}
 .dnav button{min-height:48px}
 
@@ -4790,7 +4797,7 @@ const ORIG30=["afghanistan", "brazil", "china", "colombia", "cuba", "dominican-r
 C.forEach(c=>{const d=DEEP[c.id];if(!d)return;const x=c.x||X[c.id];if(d.norms)c.norms=d.norms;if(d.talk)c.talk=d.talk;if(x){if(d.holidays)x.holidays=d.holidays;if(d.money&&/tip/i.test(d.money))x.money=d.money}if(d.lessons&&d.lessons.length===4&&!ORIG30.includes(c.id)){c.lessons=d.lessons;L[c.id]=d.lessons}if(d.hist_add&&c.hist&&!c.hist.some(h=>h[0]==d.hist_add[0]))c.hist.push(d.hist_add)});
 const sorted=[...C].sort((a,b)=>a.name.localeCompare(b.name));
 $("#tiles").innerHTML=sorted.map(c=>`<button class="tile" data-id="${c.id}" data-region="${esc(c.region)}" style="--rc:${rc(c)}">
-  <span class="tn">${esc(c.name)}</span><span class="tr">${esc(c.foods[0])} · ${esc(c.region)}</span><span class="tfoot"><span class="tgo" aria-hidden="true">Explore →</span></span></button>`).join("");
+  <span class="tn">${esc(c.name)}</span><span class="tr">${esc(c.foods[0])} · ${esc(c.region)}</span></button>`).join("");
 $("#tiles").addEventListener("click",e=>{const b=e.target.closest(".tile");if(b){zoomToId(b.dataset.id);open(b.dataset.id)}});
 const featured=["palestine","mexico","japan","nigeria","india","brazil","lebanon","philippines","ethiopia","south-korea"];
 document.querySelectorAll(".tile").forEach(tl=>{if(!featured.includes(tl.dataset.id))tl.classList.add("extra")});
@@ -5940,12 +5947,12 @@ function buildLounge(){
   <div class="dash-wrap">
     <header class="dash-head"><h2>Teachers' Lounge</h2><p>Find lessons, share what worked in your classroom, and learn from each other.</p>${(typeof signinHTML==="function"?signinHTML()+whoamiHTML():"")}</header>
     <div id="modq" hidden></div>
+    <nav class="dtabs" role="tablist"><button role="tab" data-p="find" aria-selected="true">Find lessons</button><button role="tab" data-p="share" aria-selected="false">Share a lesson</button><button role="tab" data-p="talk" aria-selected="false">Conversations</button></nav>
+    <div class="dpane" data-pane="find">
     <div class="dsearch"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
       <input id="dq" type="search" placeholder="Search a topic, country or holiday, like kente, Ramadan or Japan" aria-label="Search lessons" autocomplete="off"></div>
     <div class="dfilters"><div class="gchips" role="group" aria-label="Grade">${["","K–2","3–5","6–8","9–12"].map(g=>`<button class="gchip" data-g="${g}" aria-pressed="${g===""}">${g||"All grades"}</button>`).join("")}</div>
       <select id="dcountry" aria-label="Country"><option value="">All countries</option>${sorted.map(c=>`<option value="${c.id}">${esc(c.name)}</option>`).join("")}</select></div>
-    <nav class="dtabs" role="tablist"><button role="tab" data-p="find" aria-selected="true">Find lessons</button><button role="tab" data-p="share" aria-selected="false">Share a lesson</button><button role="tab" data-p="talk" aria-selected="false">Conversations</button></nav>
-    <div class="dpane" data-pane="find">
       <h3 class="dh">Shared by teachers</h3><div class="lesson-list" data-country="" data-search="1" data-max="60"></div>
       <h3 class="dh">Lesson ideas from the guide</h3><div id="dideas"></div></div>
     <div class="dpane" data-pane="share" hidden><p class="tiny">Share a lesson plan that worked for you. It will show up here and on that country's Teach tab.</p>${lessonFormHTML("")}</div>
