@@ -684,6 +684,16 @@ footer{margin-top:48px!important}
 .swipehint{position:absolute;left:50%;bottom:84px;transform:translateX(-50%);background:var(--ink);color:var(--bg);font-family:var(--display);font-weight:700;font-size:.9rem;padding:9px 16px;border-radius:999px;box-shadow:0 6px 20px rgba(0,0,0,.25);z-index:5;white-space:nowrap;pointer-events:none;transition:opacity .4s}
 .swipehint.gone{opacity:0}
 .linkbtn+.linkbtn{margin-left:14px}
+/* Tidy-up pass: same look, less noise */
+.site-foot{text-align:center}
+.site-foot .foot-note{max-width:520px;margin:18px auto 12px;color:var(--muted);font-size:.9rem;line-height:1.55}
+.site-foot .foot-links{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 20px;margin:0 auto 8px;font:700 .88rem var(--display)}
+.site-foot .foot-links a{color:var(--ink);text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:3px;padding:6px 0}
+.game-foot{justify-content:space-between}
+.game-foot #gmsg{flex-basis:100%;min-width:0}
+.game-foot #gmsg:empty{display:none}
+.artist{border:1.5px solid color-mix(in srgb,var(--rc) 45%,transparent);background:var(--surface)}
+.proverb footer{border:0!important;padding:0!important;margin-top:4px!important}
 /* Calmer layout: clear breaks between home sections, roomier Lounge */
 .section-h,.teach-hub,.game{margin-top:48px!important;padding-top:36px!important;border-top:1px solid var(--line)}
 .tile{min-height:0!important;justify-content:flex-start}
@@ -912,7 +922,7 @@ h1,h2,h3{font-weight:700}
 
 
 
-  <div class="site-foot"><button class="getapp" id="getapp" type="button" hidden>Get the app</button><button class="getapp" id="dailybtn" type="button" hidden aria-pressed="false">Get a country of the day</button><p class="getapp-tip" id="dailytip" hidden></p><p class="getapp-tip" id="getapptip" hidden></p>Culture Connects · <span id="fcount"></span> · Everything here is simplified and based on broad, common patterns, not rules. This is a place to start. People from each culture are always the best guides. · <a href="/facts.html">How we check our facts</a> · <a href="/privacy.html">Privacy</a> · <a href="/terms.html">Terms</a> · <a href="mailto:hello@explorecultureconnects.com">Contact us</a></div>
+  <div class="site-foot"><button class="getapp" id="getapp" type="button" hidden>Get the app</button><button class="getapp" id="dailybtn" type="button" hidden aria-pressed="false">Get a country of the day</button><p class="getapp-tip" id="dailytip" hidden></p><p class="getapp-tip" id="getapptip" hidden></p><p class="foot-note">Culture Connects · <span id="fcount"></span> · Everything here is simplified and based on broad, common patterns, not rules. This is a place to start. People from each culture are always the best guides.</p><nav class="foot-links" aria-label="About this site"><a href="/facts.html">How we check our facts</a><a href="/privacy.html">Privacy</a><a href="/terms.html">Terms</a><a href="mailto:hello@explorecultureconnects.com">Contact us</a></nav></div>
 </div>
 
 <div id="tip" hidden></div>

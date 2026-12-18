@@ -11,6 +11,10 @@
 3. Load the page locally and look at it (for example with Playwright, blocking outside requests to confirm it works offline).
 4. Commit and push to `main`. The site updates within a couple of minutes.
 
+## Look and feel
+- Clear, engaging, professional but relatable. Keep the bright colors, icons and playful parts (the game, passport, map); tidy them rather than strip them out.
+- Each section should be easy to tell apart and not overwhelming. Avoid repeated labels and stacked controls.
+
 ## Rules for the content
 - Center the Palestinian experience. Show Israeli attacks on Palestinians since 1948 with UN documents cited. Do not add Israeli-perspective or October 7 material, and do not frame Israel as the victim.
 - Check facts against current scholarly and cultural sources. Write in a progressive, compassionate way, and be careful with gender framing.
